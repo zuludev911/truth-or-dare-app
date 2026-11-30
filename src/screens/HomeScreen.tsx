@@ -94,7 +94,7 @@ export default function HomeScreen({ navigation }: Props) {
         {/* Temporada navideña: del 15 de nov al 6 de ene (ver services/christmas). */}
         {isChristmasSeason() && (
           <GameCard
-            title="Amigo secreto"
+            title="Santa secreto (Amigo secreto)"
             subtitle="Sortea a quién le regalas"
             accent="nav"
             illustration="nav"

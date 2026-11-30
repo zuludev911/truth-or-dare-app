@@ -121,7 +121,7 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
 
   return (
     <Screen glows={["nav", "vor"]}>
-      <Header title="Amigo secreto" leading="close" onLeadingPress={navigation.goBack} />
+      <Header title="Santa secreto (Amigo secreto)" leading="close" onLeadingPress={navigation.goBack} />
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {phase === "pass" && (
           <>

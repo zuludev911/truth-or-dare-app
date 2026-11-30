@@ -55,7 +55,7 @@ export function formatAmount(amount: string): string {
 
 /** Texto del recordatorio que se comparte: nunca incluye quién le regala a quién. */
 export function reminderText(state: SecretSantaState): string {
-  const lines = ["🎄 ¡Amigo secreto! Ya hicimos el sorteo."];
+  const lines = ["🎄 Santa secreto (Amigo secreto): ya hicimos el sorteo."];
   const amount = formatAmount(state.amount);
   if (amount) lines.push(`🎁 Tope del regalo: ${amount}`);
   if (state.date.trim()) lines.push(`📅 ${state.date.trim()}`);
