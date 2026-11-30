@@ -177,7 +177,7 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
 
         {phase === "done" && (
           <>
-            <Illustration name="nav" size={112} />
+            <Illustration name="nav" size={112} style={styles.center} />
             <Text variant="hero" style={styles.center}>
               ¡Listo!
             </Text>
