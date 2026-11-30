@@ -49,6 +49,8 @@ Sentry.init({
     "Activity is destroyed",
     "Activity was null",
     "Error making request",
+    "The request timed out.",
+    "The server timed out.",
     "RNCNetInfo is null",
     "[remoteConfig/failure]",
     "error-code-internal-error",
