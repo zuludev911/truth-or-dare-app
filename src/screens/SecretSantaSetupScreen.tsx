@@ -129,7 +129,7 @@ export default function SecretSantaSetupScreen({ navigation }: Props) {
 
   return (
     <Screen glows={["nav", "vor"]} padBottom={false}>
-      <Header title="Amigo secreto" onLeadingPress={navigation.goBack} />
+      <Header title="Santa secreto (Amigo secreto)" onLeadingPress={navigation.goBack} />
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <ScrollView
           contentContainerStyle={styles.content}
