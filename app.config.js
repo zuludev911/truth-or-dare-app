@@ -13,7 +13,7 @@ export default {
   expo: {
     name: "Verdad o Reto",
     slug: "truth-or-dare-app",
-    version: "1.4.0",
+    version: "1.4.1",
     description: "Juego de Verdad o Reto para fiestas, parejas y amigos.",
     keywords: [
       "verdad o reto",
@@ -31,7 +31,7 @@ export default {
     // Proyecto bare (android/ e ios/ versionados): EAS no admite políticas de runtime,
     // así que va fijo. Si cambias código nativo, súbelo aquí y en
     // android/.../strings.xml (expo_runtime_version) e ios/.../Expo.plist.
-    runtimeVersion: "1.4.0",
+    runtimeVersion: "1.4.1",
     updates: {
       url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
       checkAutomatically: "ON_LOAD",
@@ -44,7 +44,7 @@ export default {
       backgroundColor: "#10052D",
     },
     ios: {
-      buildNumber: "41",
+      buildNumber: "42",
       // Ícono y splash sin los labios del logo (edición de la App Store, ver src/games/edition.ts).
       icon: "./assets/icon-ios.png",
       splash: {
@@ -65,7 +65,7 @@ export default {
     },
     android: {
       applicationLabel: "Verdad o Reto 🔥",
-      versionCode: 41,
+      versionCode: 42,
       adaptiveIcon: {
         foregroundImage: "./assets/adaptive-icon.png",
         backgroundColor: "#10052D",
