@@ -3,7 +3,7 @@ import type { SecretSantaState } from "./secretSanta";
 
 // Clave de API web del proyecto de Firebase. Es pública por diseño: lo que protege los
 // datos son las reglas de Firestore (firestore.rules), no esta clave.
-const API_KEY = "REEMPLAZAR_CON_LA_CLAVE_WEB";
+const API_KEY = "AIzaSyC18xLoPT-F5y0KMcVBofZ2s6yfWfyRUh0";
 const PROJECT = "verdad-o-reto-f4230";
 const DOCS = `https://firestore.googleapis.com/v1/projects/${PROJECT}/databases/(default)/documents`;
 
