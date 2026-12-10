@@ -7,6 +7,8 @@ const UNLOCK_KEYS: Record<string, string> = {
   chicas: "lastUnlockTimeChicas",
   "yn-picante": "lastUnlockTimeYnPicante",
   "qmp-picante": "lastUnlockTimeQmpPicante",
+  // Santa secreto: enviar los enlaces del sorteo a distancia.
+  "santa-remote": "lastUnlockTimeSantaRemote",
 };
 
 /** Guarda la hora en que se desbloqueó la categoría con un video. */

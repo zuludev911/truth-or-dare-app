@@ -3,6 +3,7 @@ import { AccessibilityInfo, Alert, Pressable, ScrollView, Share, StyleSheet, Vie
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { STORE_URL } from "../constants";
+import { useRewardedUnlock } from "../hooks/useRewardedUnlock";
 import { RootStackParamList } from "../navigation/Navigation";
 import {
   trackSecretSantaCompleted,
@@ -10,6 +11,7 @@ import {
   trackSecretSantaRemoteCreated,
   trackSecretSantaRemoteFailed,
 } from "../services/analytics";
+import { getConfigNumber } from "../services/remoteConfig";
 import { createRemoteSlots, SLOT_TTL_DAYS } from "../services/remoteSecretSanta";
 import {
   formatAmount,
@@ -19,7 +21,8 @@ import {
   SecretSantaState,
 } from "../services/secretSanta";
 import { colors, glow, radius, space } from "../theme";
-import { Button, Header, Illustration, Screen, Text } from "../ui";
+import { formatUnlockHours } from "../utils";
+import { Button, Header, Illustration, Screen, Text, UnlockModal } from "../ui";
 
 type Props = NativeStackScreenProps<RootStackParamList, "SecretSantaReveal">;
 
@@ -85,6 +88,8 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
   const [remindFor, setRemindFor] = useState("");
   const [creating, setCreating] = useState(false);
   const [remoteError, setRemoteError] = useState("");
+  // Repartir en persona es gratis; enviar los enlaces a distancia pide ver un video.
+  const unlock = useRewardedUnlock(["santa-remote"], () => confirmRemote(), "secret_santa");
 
   useEffect(() => {
     loadSecretSanta().then((stored) => {
@@ -192,7 +197,7 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
                   label={creating ? "Creando enlaces…" : "Están lejos: enviar enlaces"}
                   variant="ghost"
                   disabled={creating}
-                  onPress={confirmRemote}
+                  onPress={() => (unlock.isLocked("santa-remote") ? unlock.requestUnlock("santa-remote") : confirmRemote())}
                 />
               </>
             )}
@@ -274,6 +279,16 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
           </>
         )}
       </ScrollView>
+      <UnlockModal
+        visible={!!unlock.modalId}
+        title="Sorteo a distancia"
+        illustration="nav"
+        description={`Para enviar a cada uno su enlace por WhatsApp debes ver un video de publicidad, el cual te da acceso por ${formatUnlockHours(getConfigNumber("rewarded_unlock_hours"))}. Repartir en persona sigue siendo gratis.`}
+        state={unlock.unlockState}
+        onWatch={unlock.watch}
+        onClose={unlock.closeModal}
+        onDismiss={unlock.onModalDismiss}
+      />
     </Screen>
   );
 }
