@@ -17,6 +17,7 @@ type Props = NativeStackScreenProps<RootStackParamList, "Categories">;
 
 const LOCKED_TEXT: Record<string, string> = {
   extremo: "Esta categoría es para adultos y contiene contenido sensible. Para acceder debes ver un video de publicidad, el cual te dará acceso por",
+  picante: "Esta categoría es más atrevida y coqueta. Para acceder debes ver un video de publicidad, el cual te dará acceso por",
   chicas: "Esta es la categoría exclusiva para chicas. Para acceder debes ver un video de publicidad, el cual te dará acceso por",
 };
 
@@ -25,7 +26,7 @@ const LOCKED_IDS = CATEGORIES.filter((c) => c.locked).map((c) => c.id);
 const isNew = (id: string) =>
   !!NEW_CONTENT_UNTIL[id] && new Date() < new Date(NEW_CONTENT_UNTIL[id]);
 
-/** Grilla de categorías de Verdad o Reto. Extremo y Chicas se desbloquean con un video. */
+/** Grilla de categorías de Verdad o Reto. Las bloqueadas se desbloquean con un video. */
 export default function CategoryScreen({ navigation }: Props) {
   const [players, setPlayers] = usePlayers();
   // Categoría elegida: antes de jugar se muestra la hoja de jugadores.
