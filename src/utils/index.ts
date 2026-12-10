@@ -5,6 +5,8 @@ import { getConfigNumber } from "../services/remoteConfig";
 const UNLOCK_KEYS: Record<string, string> = {
   extremo: "lastUnlockTime",
   chicas: "lastUnlockTimeChicas",
+  // Picante de Verdad o Reto solo se bloquea en iOS (Android lo tiene libre).
+  picante: "lastUnlockTimePicante",
   "yn-picante": "lastUnlockTimeYnPicante",
   "qmp-picante": "lastUnlockTimeQmpPicante",
 };

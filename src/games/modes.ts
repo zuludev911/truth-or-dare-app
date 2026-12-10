@@ -38,6 +38,11 @@ interface ModeConfig {
   levels: Level[];
 }
 
+// En iOS el texto no habla de adultos (ver games/edition).
+const PICANTE_LOCKED_TEXT = IOS_EDITION
+  ? "Este nivel es más atrevido y coqueto. Para jugarlo debes ver un video de publicidad, el cual te dará acceso por"
+  : "Este nivel tiene preguntas para adultos. Para jugarlo debes ver un video de publicidad, el cual te dará acceso por";
+
 const ALL_MODES: Record<GameMode, ModeConfig> = {
   vor: {
     title: "Verdad o Reto",
@@ -61,7 +66,7 @@ const ALL_MODES: Record<GameMode, ModeConfig> = {
         description: "Sube la temperatura",
         illustration: "vor",
         locked: true,
-        lockedText: "Este nivel tiene preguntas para adultos. Para jugarlo debes ver un video de publicidad, el cual te dará acceso por",
+        lockedText: PICANTE_LOCKED_TEXT,
       },
       { id: "parejas", name: "Parejas", description: "Solo para dos… o más", illustration: "parejas" },
     ],
@@ -80,14 +85,14 @@ const ALL_MODES: Record<GameMode, ModeConfig> = {
         description: "Con un poco de picante",
         illustration: "vor",
         locked: true,
-        lockedText: "Este nivel tiene preguntas para adultos. Para jugarlo debes ver un video de publicidad, el cual te dará acceso por",
+        lockedText: PICANTE_LOCKED_TEXT,
       },
       { id: "amigos", name: "Amigos", description: "Para el grupo de siempre", illustration: "amigos" },
     ],
   },
 };
 
-/** En iOS no van los niveles Picante (ver games/edition). */
+/** Filtra los niveles que no van en iOS (ver games/edition). */
 export const MODES = Object.fromEntries(
   Object.entries(ALL_MODES).map(([mode, config]) => [
     mode,
