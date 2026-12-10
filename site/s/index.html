@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santa secreto · Verdad o Reto</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10052D">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Unbounded:wght@700&display=swap">
+<style>
+:root {
+  color-scheme: dark;
+  --base: #10052D;
+  --surface: #1E1245;
+  --border: #3B2A7A;
+  --text: #FFFFFF;
+  --muted: #B9AEE0;
+  --accent: #3DDC84;
+  --ink: #130A2E;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--base); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(60% 40% at 50% 0%, rgba(61, 220, 132, .22), transparent 70%), var(--base);
+  color: var(--text);
+  font: 16px/1.5 var(--body);
+  padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px));
+}
+main { width: 100%; max-width: 420px; text-align: center; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px 24px;
+}
+.emoji { font-size: 56px; line-height: 1; margin: 0 0 16px; }
+h1 { font: 700 22px/1.2 var(--display); margin: 0 0 12px; }
+p { margin: 0 0 12px; color: var(--muted); }
+.name { font: 700 30px/1.2 var(--display); color: var(--accent); margin: 8px 0 16px; overflow-wrap: anywhere; }
+.details { list-style: none; padding: 0; margin: 16px 0 0; color: var(--text); }
+.details li { margin: 4px 0; }
+button, .link {
+  display: inline-block;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--ink);
+  font: 700 16px/1 var(--body);
+  padding: 16px 28px;
+  margin-top: 8px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.link.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.hint { font-size: 14px; margin-top: 20px; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="card" id="loading" role="status"><p class="emoji">🎄</p><h1>Cargando…</h1></div>
+
+  <div class="card" id="ready" hidden>
+    <p class="emoji">🎁</p>
+    <h1>Hola, <span id="giver"></span></h1>
+    <p>Aquí está tu amigo secreto. Míralo a solas: el enlace solo se puede abrir una vez.</p>
+    <button type="button" id="reveal">Ver a quién le regalo</button>
+  </div>
+
+  <div class="card" id="result" hidden>
+    <p class="emoji">🎅</p>
+    <h1>Le regalas a</h1>
+    <div class="name" id="receiver"></div>
+    <ul class="details" id="details"></ul>
+    <p class="hint">Guarda el nombre: si cierras esta página en otro navegador no podrás volver a verlo. Aquí sí te lo recordamos.</p>
+    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
+  </div>
+
+  <div class="card" id="used" hidden>
+    <p class="emoji">🔒</p>
+    <h1>Este enlace ya se abrió</h1>
+    <p>Cada enlace se puede abrir una sola vez. Si no fuiste tú, pídele a quien organiza el sorteo que lo revise.</p>
+    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
+  </div>
+
+  <div class="card" id="missing" hidden>
+    <p class="emoji">🤷</p>
+    <h1>Este enlace no existe o venció</h1>
+    <p>Los sorteos se borran a los 30 días. Pídele a quien organiza que haga uno nuevo.</p>
+    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
+  </div>
+
+  <div class="card" id="failed" hidden>
+    <p class="emoji">📡</p>
+    <h1>No pudimos conectar</h1>
+    <p>Revisa tu conexión e inténtalo de nuevo.</p>
+    <button type="button" id="retry">Reintentar</button>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  // Clave de API web del proyecto (pública por diseño: la protección son las reglas de Firestore).
+  var API_KEY = "AIzaSyC18xLoPT-F5y0KMcVBofZ2s6yfWfyRUh0";
+  var PROJECT = "verdad-o-reto-f4230";
+  var BASE = "https://firestore.googleapis.com/v1/projects/" + PROJECT + "/databases/(default)/documents/slots/";
+
+  var id = location.hash.replace(/^#/, "");
+  var cacheKey = "slot:" + id;
+  var panels = ["loading", "ready", "result", "used", "missing", "failed"];
+
+  function show(name) {
+    panels.forEach(function (p) { document.getElementById(p).hidden = p !== name; });
+  }
+  function readCache() {
+    try { return JSON.parse(localStorage.getItem(cacheKey)); } catch (e) { return null; }
+  }
+  function writeCache(data) {
+    try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) { /* modo privado */ }
+  }
+  // "50000" -> "$50.000" (la app guarda solo los dígitos).
+  function money(digits) {
+    var clean = (digits || "").replace(/\D/g, "");
+    return clean ? "$" + clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+  }
+  function str(field) { return field && field.stringValue ? field.stringValue : ""; }
+
+  function showResult(data) {
+    document.getElementById("receiver").textContent = data.receiver;
+    var list = document.getElementById("details");
+    list.textContent = "";
+    [["🎁 Tope: ", money(data.amount)], ["📅 ", data.date], ["📍 ", data.place]].forEach(function (row) {
+      if (!row[1]) return;
+      var li = document.createElement("li");
+      li.textContent = row[0] + row[1];
+      list.appendChild(li);
+    });
+    show("result");
+  }
+
+  function load() {
+    if (!/^[A-Za-z0-9]{20}$/.test(id)) return show("missing");
+
+    var cached = readCache();
+    if (cached) return showResult(cached);
+
+    show("loading");
+    fetch(BASE + id + "?key=" + encodeURIComponent(API_KEY))
+      .then(function (res) {
+        if (res.status === 404 || res.status === 403) return null;
+        if (!res.ok) throw new Error("http " + res.status);
+        return res.json();
+      })
+      .then(function (doc) {
+        if (!doc) return show("missing");
+        var f = doc.fields || {};
+        if (f.opened && f.opened.booleanValue) return show("used");
+        var data = {
+          giver: str(f.giver), receiver: str(f.receiver),
+          amount: str(f.amount), date: str(f.date), place: str(f.place)
+        };
+        document.getElementById("giver").textContent = data.giver;
+        document.getElementById("reveal").onclick = function () { claim(data); };
+        show("ready");
+      })
+      .catch(function () { show("failed"); });
+  }
+
+  // Marca el enlace como abierto (las reglas solo permiten pasar de false a true, una vez).
+  function claim(data) {
+    var button = document.getElementById("reveal");
+    button.disabled = true;
+    fetch(BASE + id + "?key=" + encodeURIComponent(API_KEY) + "&updateMask.fieldPaths=opened", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fields: { opened: { booleanValue: true } } })
+    })
+      .then(function (res) {
+        if (res.status === 403) return show("used"); // alguien lo abrió justo antes
+        if (!res.ok) throw new Error("http " + res.status);
+        writeCache(data);
+        showResult(data);
+      })
+      .catch(function () { button.disabled = false; show("failed"); });
+  }
+
+  document.getElementById("retry").onclick = load;
+  window.addEventListener("hashchange", function () { location.reload(); });
+  load();
+})();
+</script>
+</body>
+</html>
