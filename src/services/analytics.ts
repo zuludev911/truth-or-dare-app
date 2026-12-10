@@ -126,3 +126,11 @@ export const trackSecretSantaCompleted = (participants: number) =>
 export const trackSecretSantaReminderShared = () => track("secret_santa_reminder_shared");
 
 export const trackSecretSantaReset = () => track("secret_santa_reset");
+
+// Sorteo a distancia (enlaces por WhatsApp).
+export const trackSecretSantaRemoteCreated = (participants: number) =>
+  track("secret_santa_remote_created", { participants });
+
+export const trackSecretSantaRemoteFailed = () => track("secret_santa_remote_failed");
+
+export const trackSecretSantaRemoteSent = () => track("secret_santa_remote_sent");

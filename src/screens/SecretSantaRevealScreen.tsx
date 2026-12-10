@@ -1,10 +1,16 @@
 import { useEffect, useState } from "react";
-import { AccessibilityInfo, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
+import { AccessibilityInfo, Alert, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { NativeStackScreenProps } from "@react-navigation/native-stack";
 
 import { STORE_URL } from "../constants";
 import { RootStackParamList } from "../navigation/Navigation";
-import { trackSecretSantaCompleted, trackSecretSantaReminderShared } from "../services/analytics";
+import {
+  trackSecretSantaCompleted,
+  trackSecretSantaReminderShared,
+  trackSecretSantaRemoteCreated,
+  trackSecretSantaRemoteFailed,
+} from "../services/analytics";
+import { createRemoteSlots, SLOT_TTL_DAYS } from "../services/remoteSecretSanta";
 import {
   formatAmount,
   loadSecretSanta,
@@ -77,6 +83,8 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
   const [phase, setPhase] = useState<Phase>("pass");
   const [viewed, setViewed] = useState(false);
   const [remindFor, setRemindFor] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [remoteError, setRemoteError] = useState("");
 
   useEffect(() => {
     loadSecretSanta().then((stored) => {
@@ -106,6 +114,35 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
   };
 
   const skipTurn = () => setQueue([...queue.slice(1), current]);
+
+  // Sorteo a distancia: se suben las asignaciones y el teléfono las olvida.
+  const createLinks = async () => {
+    if (!state.draw) return;
+    setCreating(true);
+    setRemoteError("");
+    try {
+      const remote = await createRemoteSlots(state.draw, state);
+      const next = { ...state, draw: null, seen: [], remote };
+      await saveSecretSanta(next);
+      trackSecretSantaRemoteCreated(state.participants.length);
+      navigation.replace("SecretSantaRemote");
+    } catch (error) {
+      console.warn("Remote secret santa failed:", error);
+      trackSecretSantaRemoteFailed();
+      setRemoteError("No pudimos crear los enlaces. Revisa tu conexión e inténtalo de nuevo.");
+      setCreating(false);
+    }
+  };
+
+  const confirmRemote = () =>
+    Alert.alert(
+      "¿Están lejos?",
+      `Se guardan los nombres en un servidor por ${SLOT_TTL_DAYS} días para que cada quien abra su enlace. Este teléfono olvida a quién le toca a cada uno y ya no se puede repartir en persona.`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        { text: "Crear enlaces", onPress: createLinks },
+      ]
+    );
 
   const shareReminder = async () => {
     try {
@@ -144,6 +181,21 @@ export default function SecretSantaRevealScreen({ navigation }: Props) {
               }}
             />
             {queue.length > 1 && <Button label="Todavía no está" variant="ghost" onPress={skipTurn} />}
+            {state.seen.length === 0 && (
+              <>
+                {!!remoteError && (
+                  <Text variant="caption" color={colors.error} style={styles.center}>
+                    {remoteError}
+                  </Text>
+                )}
+                <Button
+                  label={creating ? "Creando enlaces…" : "Están lejos: enviar enlaces"}
+                  variant="ghost"
+                  disabled={creating}
+                  onPress={confirmRemote}
+                />
+              </>
+            )}
           </>
         )}
 

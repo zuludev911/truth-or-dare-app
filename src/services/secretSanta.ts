@@ -17,6 +17,8 @@ export interface SecretSantaState {
   draw: Assignment[] | null;
   /** Quienes ya vieron a quién le regalan. */
   seen: string[];
+  /** Sorteo a distancia: id del documento de cada participante. Si existe, `draw` se descarta. */
+  remote: Record<string, string> | null;
 }
 
 export const EMPTY_STATE: SecretSantaState = {
@@ -27,6 +29,7 @@ export const EMPTY_STATE: SecretSantaState = {
   exclusions: [],
   draw: null,
   seen: [],
+  remote: null,
 };
 
 export async function loadSecretSanta(): Promise<SecretSantaState> {
