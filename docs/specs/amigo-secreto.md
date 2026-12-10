@@ -12,7 +12,7 @@ Primer juego del "Juego navideño" (hoy es una tarjeta "Próximamente" en `HomeS
 4. Cada persona ve en secreto a quién le regala, y se pasa el teléfono.
 5. Al final queda una pantalla de cierre.
 
-**Fuera de alcance (versión 2)**: sorteo a distancia por WhatsApp con un enlace por persona. Se describe en la sección 8 porque cambia el diseño.
+**Versión 2 (sección 8)**: sorteo a distancia por WhatsApp con un enlace por persona, respaldado por Firestore.
 
 **Sin dependencias nativas nuevas**: solo `AsyncStorage`, `Share` de React Native, Reanimated y `Pressable`. Por eso puede salir por OTA en Android 1.4.0 y entrar de una vez en la build de iOS.
 
@@ -114,15 +114,28 @@ El evento `home_game_selected` con `game: "christmas"` ya existe.
 - **Sin banner en `SecretSantaReveal`**: un anuncio que se mueve o abre por un toque accidental durante el "mantener presionado" arruina el secreto.
 - Un intersticial como máximo, al llegar al cierre, nunca antes de ver el nombre.
 
-## 8. Versión 2: a distancia por WhatsApp
+## 8. Versión 2: a distancia por WhatsApp (Firestore)
 
-Es el uso más común del amigo secreto en grupos de amigos y familias que viven lejos.
+Es el uso más común del amigo secreto en grupos de amigos y familias que viven lejos. Se hace con Firestore y su API REST (`fetch`), sin módulos nativos nuevos, así que sale por OTA a Android e iOS.
 
-- Cada participante recibe un enlace a una página en `verdad-o-reto.zuve.digital` con su asignación **codificada en el fragmento** (`#...`), que no se envía al servidor. La página lo decodifica en el navegador y lo muestra al abrir.
-- El organizador manda un enlace por persona desde la app (`Share.share` por contacto).
-- Limitación honesta: sin servidor no hay secreto real frente a quien organiza, que puede abrir los enlaces o leer el estado de la app. Funciona por confianza, igual que el sorteo con papelitos que hace una sola persona.
-- Alternativa con garantía real: backend con códigos de un solo uso (Firebase). Es bastante más trabajo y datos de terceros; no lo recomiendo para el primer lanzamiento.
-- Requiere decidir esquema de enlace, tamaño del fragmento (≤ ~2.000 caracteres para 20 participantes) y trabajo en la página de descarga.
+**Flujo**
+
+1. En el cierre del sorteo, la app ofrece "Enviar a cada uno por WhatsApp".
+2. La app sube un documento por persona a `slots/{id}` con `giver`, `receiver`, `amount`, `date`, `place`, `opened: false` y `expireAt` (30 días). El id (20 caracteres) lo genera Firestore en el servidor.
+3. Se comparte un enlace por persona: `https://verdad-o-reto.zuve.digital/s/#<id>`.
+4. La página `site/s/index.html` lee el documento, pide un toque para verlo, lo marca `opened: true` y guarda el resultado en el navegador para poder volver a verlo.
+5. Si el enlace ya estaba abierto (y no está en el navegador), la página dice "Este enlace ya se abrió".
+6. Después de enviar, la app descarta las asignaciones de la pantalla y solo guarda los ids para consultar quién ya abrió.
+
+**Reglas de seguridad** (`firestore.rules`): se puede leer un documento si se conoce su id, nadie puede listar ni borrar, se valida la forma y el tamaño al crear, y la única actualización permitida es `opened` de `false` a `true`. Un TTL sobre `expireAt` borra los documentos.
+
+**Garantía honesta**: es confianza reforzada, no secreto criptográfico. La app no muestra las asignaciones y el organizador ve quién abrió, pero quien conozca los ids (el organizador los tiene) puede leerlos por la API sin marcarlos. Una garantía real exige hacer el sorteo y la lectura en un servidor (Cloud Functions, plan Blaze): queda como mejora futura sobre el mismo esquema.
+
+**Privacidad**: se guardan nombres de terceros hasta 30 días. Hay que reflejarlo en la política de privacidad, en la sección de seguridad de datos de Play y en las etiquetas de App Store.
+
+**Abuso**: cualquiera con la clave de API podría crear documentos; las reglas limitan campos y tamaños y el TTL acota el almacenamiento. App Check queda como mejora futura.
+
+**Operación**: crear la base Firestore (edición Standard), desplegar `firestore.rules` (`firebase deploy --only firestore:rules`), activar el TTL (`gcloud firestore fields ttls update expireAt --collection-group=slots`) y poner la clave de API web en `site/s/index.html` y `src/services/remoteSecretSanta.ts`.
 
 ## 9. Decisiones abiertas
 
