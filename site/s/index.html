@@ -128,13 +128,18 @@ button, .link {
   function writeCache(data) {
     try { localStorage.setItem(cacheKey, JSON.stringify(data)); } catch (e) { /* modo privado */ }
   }
+  // "50000" -> "$50.000" (la app guarda solo los dígitos).
+  function money(digits) {
+    var clean = (digits || "").replace(/\D/g, "");
+    return clean ? "$" + clean.replace(/\B(?=(\d{3})+(?!\d))/g, ".") : "";
+  }
   function str(field) { return field && field.stringValue ? field.stringValue : ""; }
 
   function showResult(data) {
     document.getElementById("receiver").textContent = data.receiver;
     var list = document.getElementById("details");
     list.textContent = "";
-    [["🎁 Tope: ", data.amount], ["📅 ", data.date], ["📍 ", data.place]].forEach(function (row) {
+    [["🎁 Tope: ", money(data.amount)], ["📅 ", data.date], ["📍 ", data.place]].forEach(function (row) {
       if (!row[1]) return;
       var li = document.createElement("li");
       li.textContent = row[0] + row[1];
