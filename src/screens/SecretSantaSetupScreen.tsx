@@ -101,7 +101,7 @@ export default function SecretSantaSetupScreen({ navigation }: Props) {
           style: "destructive",
           onPress: () => {
             trackSecretSantaReset();
-            update({ draw: null, seen: [] });
+            update({ draw: null, seen: [], remote: null });
           },
         },
       ]
@@ -125,6 +125,7 @@ export default function SecretSantaSetupScreen({ navigation }: Props) {
   };
 
   const hasDraw = !!state.draw;
+  const hasRemote = !!state.remote;
   const exclusionPairs = state.exclusions.length / 2;
 
   return (
@@ -136,7 +137,16 @@ export default function SecretSantaSetupScreen({ navigation }: Props) {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          {hasDraw ? (
+          {hasRemote ? (
+            <View style={styles.card}>
+              <Text variant="title">Tienes un sorteo a distancia</Text>
+              <Text variant="body" color={colors.muted}>
+                Revisa quién ya abrió su enlace o reenvíalo.
+              </Text>
+              <Button label="Continuar" accent="nav" onPress={() => navigation.navigate("SecretSantaRemote")} />
+              <Button label="Hacer un sorteo nuevo" variant="ghost" onPress={startOver} />
+            </View>
+          ) : hasDraw ? (
             <View style={styles.card}>
               <Text variant="title">Tienes un sorteo en curso</Text>
               <Text variant="body" color={colors.muted}>
