@@ -127,6 +127,8 @@ Es el uso más común del amigo secreto en grupos de amigos y familias que viven
 5. Si el enlace ya estaba abierto (y no está en el navegador), la página dice "Este enlace ya se abrió".
 6. Después de enviar, la app descarta las asignaciones de la pantalla y solo guarda los ids para consultar quién ya abrió.
 
+**Monetización**: repartir en persona sigue siendo gratis. Crear y enviar los enlaces a distancia pide ver un video recompensado (`useRewardedUnlock`, id `santa-remote`, misma ventana de `rewarded_unlock_hours` que las categorías para adultos). Si no hay video disponible se desbloquea gratis, como en el resto de la app (guía 2.1 de Apple). Reenviar o consultar quién abrió no pide video.
+
 **Reglas de seguridad** (`firestore.rules`): se puede leer un documento si se conoce su id, nadie puede listar ni borrar, se valida la forma y el tamaño al crear, y la única actualización permitida es `opened` de `false` a `true`. Un TTL sobre `expireAt` borra los documentos.
 
 **Garantía honesta**: es confianza reforzada, no secreto criptográfico. La app no muestra las asignaciones y el organizador ve quién abrió, pero quien conozca los ids (el organizador los tiene) puede leerlos por la API sin marcarlos. Una garantía real exige hacer el sorteo y la lectura en un servidor (Cloud Functions, plan Blaze): queda como mejora futura sobre el mismo esquema.
