@@ -17,6 +17,8 @@ export interface SecretSantaState {
   draw: Assignment[] | null;
   /** Quienes ya vieron a quién le regalan. */
   seen: string[];
+  /** Sorteo a distancia: id del documento de cada participante. Si existe, `draw` se descarta. */
+  remote: Record<string, string> | null;
 }
 
 export const EMPTY_STATE: SecretSantaState = {
@@ -27,6 +29,7 @@ export const EMPTY_STATE: SecretSantaState = {
   exclusions: [],
   draw: null,
   seen: [],
+  remote: null,
 };
 
 export async function loadSecretSanta(): Promise<SecretSantaState> {
@@ -55,7 +58,7 @@ export function formatAmount(amount: string): string {
 
 /** Texto del recordatorio que se comparte: nunca incluye quién le regala a quién. */
 export function reminderText(state: SecretSantaState): string {
-  const lines = ["🎄 ¡Amigo secreto! Ya hicimos el sorteo."];
+  const lines = ["🎄 Santa secreto (Amigo secreto): ya hicimos el sorteo."];
   const amount = formatAmount(state.amount);
   if (amount) lines.push(`🎁 Tope del regalo: ${amount}`);
   if (state.date.trim()) lines.push(`📅 ${state.date.trim()}`);

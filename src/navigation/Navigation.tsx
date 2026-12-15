@@ -9,6 +9,7 @@ import DiceScreen from "../screens/DiceScreen";
 import BottleScreen from "../screens/BottleScreen";
 import SecretSantaSetupScreen from "../screens/SecretSantaSetupScreen";
 import SecretSantaRevealScreen from "../screens/SecretSantaRevealScreen";
+import SecretSantaRemoteScreen from "../screens/SecretSantaRemoteScreen";
 import DesignSystemScreen from "../screens/DesignSystemScreen";
 import { colors } from "../theme";
 import type { GameMode } from "../games/modes";
@@ -31,6 +32,7 @@ export type RootStackParamList = {
   SecretSantaSetup: undefined;
   /** Amigo secreto: cada persona ve en secreto a quién le regala. */
   SecretSantaReveal: undefined;
+  SecretSantaRemote: undefined;
   /** Catálogo de componentes del rediseño, solo en desarrollo. */
   DesignSystem: undefined;
 };
@@ -56,6 +58,7 @@ export default function Navigation() {
       <Stack.Screen name="Bottle" component={BottleScreen} />
       <Stack.Screen name="SecretSantaSetup" component={SecretSantaSetupScreen} />
       <Stack.Screen name="SecretSantaReveal" component={SecretSantaRevealScreen} />
+      <Stack.Screen name="SecretSantaRemote" component={SecretSantaRemoteScreen} />
       {__DEV__ && <Stack.Screen name="DesignSystem" component={DesignSystemScreen} />}
     </Stack.Navigator>
   );

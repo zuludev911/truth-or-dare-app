@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Amigo secreto a distancia: un documento por persona en /slots/{id}.
+// El id lo genera Firestore (20 caracteres aleatorios), es el único "secreto" del enlace.
+// Nadie puede listar, borrar ni cambiar nada salvo marcar "opened" una vez.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /slots/{slotId} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if validSlot(request.resource.data);
+      allow update: if resource.data.opened == false
+        && request.resource.data.opened == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['opened']);
+      allow delete: if false;
+    }
+
+    function text(value, max) {
+      return value is string && value.size() > 0 && value.size() <= max;
+    }
+
+    function optionalText(data, field, max) {
+      return !(field in data) || (data[field] is string && data[field].size() <= max);
+    }
+
+    function validSlot(data) {
+      return data.keys().hasOnly(['giver', 'receiver', 'amount', 'date', 'place', 'opened', 'expireAt'])
+        && data.keys().hasAll(['giver', 'receiver', 'opened', 'expireAt'])
+        && text(data.giver, 40)
+        && text(data.receiver, 40)
+        && optionalText(data, 'amount', 12)
+        && optionalText(data, 'date', 60)
+        && optionalText(data, 'place', 60)
+        && data.opened == false
+        && data.expireAt is timestamp
+        && data.expireAt > request.time
+        && data.expireAt < request.time + duration.value(40, 'd');
+    }
+  }
+}
