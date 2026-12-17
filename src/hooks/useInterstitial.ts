@@ -16,6 +16,10 @@ const FREQUENCY_KEY = {
   bottle: "interstitial_every_n_spins",
 } as const;
 
+/** Espera antes de reintentar tras un fallo de carga; se duplica hasta el máximo. */
+const RETRY_BASE_MS = 30_000;
+const RETRY_MAX_MS = 300_000;
+
 type InterstitialPlacement = keyof typeof FREQUENCY_KEY & AdPlacement;
 
 /**
@@ -35,20 +39,29 @@ export function useInterstitial(placement: InterstitialPlacement) {
     [adUnitId]
   );
   const actionCount = useRef(0);
+  const failures = useRef(0);
+  const retryAt = useRef(0);
 
   useEffect(() => {
     if (!interstitial) return;
 
     const unsubscribers = [
+      interstitial.addAdEventListener(AdEventType.LOADED, () => {
+        failures.current = 0;
+        retryAt.current = 0;
+      }),
       interstitial.addAdEventListener(AdEventType.OPENED, () =>
         trackAdShown("interstitial", placement)
       ),
       interstitial.addAdEventListener(AdEventType.CLOSED, () =>
         interstitial.load()
       ),
-      interstitial.addAdEventListener(AdEventType.ERROR, (error) =>
-        trackAdFailed("interstitial", placement, error)
-      ),
+      interstitial.addAdEventListener(AdEventType.ERROR, (error) => {
+        const delay = Math.min(RETRY_BASE_MS * 2 ** failures.current, RETRY_MAX_MS);
+        failures.current += 1;
+        retryAt.current = Date.now() + delay;
+        trackAdFailed("interstitial", placement, error);
+      }),
     ];
     interstitial.load();
 
@@ -66,8 +79,9 @@ export function useInterstitial(placement: InterstitialPlacement) {
         trackAdFailed("interstitial", placement, error);
         interstitial.load();
       });
-    } else {
-      // Aún no cargó: se intenta en la siguiente acción sin reiniciar el contador.
+    } else if (Date.now() >= retryAt.current) {
+      // Aún no cargó: se intenta de nuevo sin reiniciar el contador, pero no en
+      // cada carta si la última carga falló (sin anuncio, error de Google…).
       interstitial.load();
     }
   }, [interstitial, placement]);
