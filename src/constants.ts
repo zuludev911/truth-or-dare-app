@@ -1,5 +1,5 @@
 import type { IllustrationName } from "./ui/Illustration";
-import { isAvailable } from "./games/edition";
+import { IOS_EDITION, isAvailable } from "./games/edition";
 
 export interface CategoryConfig {
   id: string;
@@ -14,14 +14,15 @@ export interface CategoryConfig {
 
 const ALL_CATEGORIES: CategoryConfig[] = [
   { id: "clasico", name: "Clásico", illustration: "clasico", level: 1 },
-  { id: "picante", name: "Picante", illustration: "vor", level: 2 },
+  // En iOS Picante se desbloquea con un video; en Android es libre.
+  { id: "picante", name: "Picante", illustration: "vor", level: 2, locked: IOS_EDITION },
   { id: "extremo", name: "Extremo", illustration: "extremo", level: 3, locked: true },
   { id: "parejas", name: "Parejas", illustration: "parejas", level: 2 },
   { id: "amigos", name: "Amigos", illustration: "amigos", level: 1 },
   { id: "chicas", name: "Chicas", illustration: "chicas", level: 2, locked: true },
 ];
 
-/** En iOS no van Picante, Extremo ni Chicas (ver games/edition). */
+/** En iOS no van Extremo ni Chicas (ver games/edition). */
 export const CATEGORIES = ALL_CATEGORIES.filter((c) => isAvailable(c.id));
 
 // Página de descarga (site/ en GitHub Pages, con dominio propio): quien recibe una

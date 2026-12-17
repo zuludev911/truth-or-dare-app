@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { extremoReto, extremoVerdad } from "../data/extremo";
+import { picanteReto, picanteVerdad } from "../data/picante";
 import { HIDDEN_CARDS_IOS } from "../data/hiddenOnIos";
 import { IOS_EDITION } from "../games/edition";
 import { Card, CardType, GameMode } from "../games/modes";
@@ -10,8 +11,9 @@ import { Card, CardType, GameMode } from "../games/modes";
 const ALL_DECKS: Record<string, string[]> = {
   "clasico-verdad": require("../data/retos/clasico-verdad.json"),
   "clasico-reto": require("../data/retos/clasico-reto.json"),
-  "picante-verdad": require("../data/retos/picante-verdad.json"),
-  "picante-reto": require("../data/retos/picante-reto.json"),
+  // Picante tiene un mazo distinto en iOS (ver src/data/picante.ios.ts).
+  "picante-verdad": picanteVerdad,
+  "picante-reto": picanteReto,
   "parejas-verdad": require("../data/retos/parejas-verdad.json"),
   "parejas-reto": require("../data/retos/parejas-reto.json"),
   "amigos-verdad": require("../data/retos/amigos-verdad.json"),
