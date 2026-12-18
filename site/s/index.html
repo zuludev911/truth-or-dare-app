@@ -63,6 +63,12 @@ button, .link {
 .link.ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
 .hint { font-size: 14px; margin-top: 20px; }
 [hidden] { display: none !important; }
+.promo { margin-top: 16px; padding: 24px; text-align: left; border-color: rgba(61, 220, 132, .45); }
+.promo-head { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.promo-head img { width: 56px; height: 56px; border-radius: 14px; flex: none; }
+.promo h2 { font: 700 18px/1.25 var(--display); margin: 0; }
+.promo .link { display: block; text-align: center; margin-top: 16px; }
+.promo .sub { font-size: 13px; text-align: center; margin: 10px 0 0; }
 </style>
 </head>
 <body>
@@ -82,21 +88,29 @@ button, .link {
     <div class="name" id="receiver"></div>
     <ul class="details" id="details"></ul>
     <p class="hint">Guarda el nombre: si cierras esta página en otro navegador no podrás volver a verlo. Aquí sí te lo recordamos.</p>
-    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
   </div>
 
   <div class="card" id="used" hidden>
     <p class="emoji">🔒</p>
     <h1>Este enlace ya se abrió</h1>
     <p>Cada enlace se puede abrir una sola vez. Si no fuiste tú, pídele a quien organiza el sorteo que lo revise.</p>
-    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
   </div>
 
   <div class="card" id="missing" hidden>
     <p class="emoji">🤷</p>
     <h1>Este enlace no existe o venció</h1>
     <p>Los sorteos se borran a los 30 días. Pídele a quien organiza que haga uno nuevo.</p>
-    <a class="link ghost" href="../">Conoce Verdad o Reto</a>
+  </div>
+
+  <!-- Quien recibe un enlace es alguien que todavía no tiene la app: se le invita a descargarla. -->
+  <div class="card promo" id="promo" hidden>
+    <div class="promo-head">
+      <img src="../img/icon-192.png" alt="" width="56" height="56">
+      <h2>¿Y en el intercambio a qué juegan?</h2>
+    </div>
+    <p>Verdad o Reto, Yo nunca y ¿Quién es más probable que…? en una sola app. Y el próximo sorteo lo puedes organizar tú desde ahí.</p>
+    <a class="link" id="store" href="../">Descargar gratis</a>
+    <p class="sub">Para Android y iPhone</p>
   </div>
 
   <div class="card" id="failed" hidden>
@@ -119,8 +133,19 @@ button, .link {
   var cacheKey = "slot:" + id;
   var panels = ["loading", "ready", "result", "used", "missing", "failed"];
 
+  // Enlace de descarga según el teléfono. El de Play lleva un referrer para ver en Play Console
+  // y en Firebase cuántas instalaciones vienen de los sorteos a distancia.
+  var PLAY = "https://play.google.com/store/apps/details?id=com.anfezuar.truthordareapp&referrer=" +
+    encodeURIComponent("utm_source=santa_secreto&utm_medium=enlace&utm_campaign=sorteo_remoto");
+  var APP_STORE = "https://apps.apple.com/app/verdad-o-reto-zuve/id6824008826";
+  var ua = navigator.userAgent;
+  var isIos = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  document.getElementById("store").href = /Android/.test(ua) ? PLAY : isIos ? APP_STORE : "../?web";
+
   function show(name) {
     panels.forEach(function (p) { document.getElementById(p).hidden = p !== name; });
+    // La invitación va después del nombre (o del aviso), nunca antes de verlo.
+    document.getElementById("promo").hidden = ["result", "used", "missing"].indexOf(name) < 0;
   }
   function readCache() {
     try { return JSON.parse(localStorage.getItem(cacheKey)); } catch (e) { return null; }
