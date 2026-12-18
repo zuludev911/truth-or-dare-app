@@ -1,5 +1,6 @@
 import type { IllustrationName } from "./ui/Illustration";
 import { IOS_EDITION, isAvailable } from "./games/edition";
+import { isInSeason } from "./games/season";
 
 export interface CategoryConfig {
   id: string;
@@ -13,6 +14,9 @@ export interface CategoryConfig {
 }
 
 const ALL_CATEGORIES: CategoryConfig[] = [
+  // De temporada (ver games/season): van primero mientras se muestran.
+  { id: "navidad", name: "Navidad", illustration: "nav", level: 1 },
+  { id: "anonuevo", name: "Año Nuevo", illustration: "anonuevo", level: 1 },
   { id: "clasico", name: "Clásico", illustration: "clasico", level: 1 },
   // En iOS Picante se desbloquea con un video; en Android es libre.
   { id: "picante", name: "Picante", illustration: "vor", level: 2, locked: IOS_EDITION },
@@ -22,8 +26,8 @@ const ALL_CATEGORIES: CategoryConfig[] = [
   { id: "chicas", name: "Chicas", illustration: "chicas", level: 2, locked: true },
 ];
 
-/** En iOS no van Extremo ni Chicas (ver games/edition). */
-export const CATEGORIES = ALL_CATEGORIES.filter((c) => isAvailable(c.id));
+/** En iOS no van Extremo ni Chicas (ver games/edition); las de temporada, solo en temporada. */
+export const CATEGORIES = ALL_CATEGORIES.filter((c) => isAvailable(c.id) && isInSeason(c.id));
 
 // Página de descarga (site/ en GitHub Pages, con dominio propio): quien recibe una
 // carta o un recordatorio llega a su tienda, sea Android o iPhone.
@@ -33,4 +37,6 @@ export const STORE_URL = "https://verdad-o-reto.zuve.digital/";
 export const NEW_CONTENT_UNTIL: Record<string, string> = {
   picante: "2026-11-09",
   extremo: "2026-11-09",
+  navidad: "2027-01-11",
+  anonuevo: "2027-01-11",
 };

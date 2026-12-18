@@ -76,6 +76,20 @@ const SHAPES: Record<string, ReactNode> = {
       <Path d="M60 2l4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1z" fill="#FFC83D" strokeWidth={3} />
     </>
   ),
+  // Reloj a punto de dar las 12, con destellos de fuegos artificiales.
+  anonuevo: (
+    <>
+      <Path d="M22 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4z" fill="#FFC83D" strokeWidth={3} />
+      <Path d="M98 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#2DE2C6" strokeWidth={3} />
+      <Path d="M100 52l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF2E88" strokeWidth={2.5} />
+      <Circle cx={60} cy={72} r={36} fill="#fff" />
+      <Circle cx={60} cy={72} r={28} fill="#FFC83D" strokeWidth={3} />
+      <Path d="M60 72V50" strokeWidth={6} />
+      <Path d="M60 72L54 56" strokeWidth={5} />
+      <Circle cx={60} cy={72} r={4} fill={INK} />
+      <Path d="M48 30L54 36M72 30L66 36" strokeWidth={5} />
+    </>
+  ),
   clasico: (
     <>
       <Path d="M14 18H70Q80 18 80 28V54Q80 64 70 64H44L30 78V64H24Q14 64 14 54V28Q14 18 14 18Z" fill="#fff" />
