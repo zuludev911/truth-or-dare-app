@@ -8,7 +8,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { Card, CARD_STYLES, GameMode, MODES } from "../games/modes";
+import { Card, CARD_STYLES, cardFooter, GameMode, MODES } from "../games/modes";
 import { colors, glow, motion, radius, space } from "../theme";
 import { Illustration, Spark, Text } from "../ui";
 import { IOS_EDITION } from "../games/edition";
@@ -85,7 +85,7 @@ function CardFront({ card }: { card: Card }) {
   const isLong = card.text.length > LONG_TEXT;
   return (
     <View style={[styles.face, { backgroundColor: color }, glow(color, 0.4)]}>
-      <Illustration name={style.watermark} size={230} rotate={-14} style={styles.watermark} />
+      <Illustration name={card.watermark ?? style.watermark} size={230} rotate={-14} style={styles.watermark} />
       <View style={styles.spark}>
         <Spark size={22} />
       </View>
@@ -103,8 +103,8 @@ function CardFront({ card }: { card: Card }) {
         </Text>
       </View>
       <View style={styles.footer}>
-        {/* Los vasitos de castigo no van en la edición de iOS (ver games/edition). */}
-        {!IOS_EDITION && (
+        {/* Los vasitos de castigo no van en la edición de iOS (ver games/edition) ni en los mazos familiares. */}
+        {!IOS_EDITION && !card.family && (
           <View style={styles.drinks}>
             {Array.from({ length: card.drinks }).map((_, i) => (
               <Illustration key={i} name="yn" size={32} style={styles.drink} />
@@ -112,7 +112,7 @@ function CardFront({ card }: { card: Card }) {
           </View>
         )}
         <Text variant="bodyMedium" color={colors.onAccent} style={styles.footerText}>
-          {style.footer}
+          {cardFooter(card)}
         </Text>
       </View>
     </View>

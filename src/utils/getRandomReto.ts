@@ -5,6 +5,7 @@ import { picanteReto, picanteVerdad } from "../data/picante";
 import { HIDDEN_CARDS_IOS } from "../data/hiddenOnIos";
 import { IOS_EDITION } from "../games/edition";
 import { Card, CardType, GameMode } from "../games/modes";
+import { SEASONAL_IDS } from "../games/season";
 
 // Mazos por "nivel-tipo" (Verdad o Reto) o "modo-nivel" (Yo nunca, ¿Quién…?).
 // Las claves de Verdad o Reto son las mismas de antes para conservar el historial.
@@ -23,10 +24,17 @@ const ALL_DECKS: Record<string, string[]> = {
   // Extremo tiene un mazo distinto en iOS (ver src/data/extremo.ios.ts).
   "extremo-verdad": extremoVerdad,
   "extremo-reto": extremoReto,
+  // De temporada, para toda la familia (ver games/season).
+  "navidad-verdad": require("../data/retos/navidad-verdad.json"),
+  "navidad-reto": require("../data/retos/navidad-reto.json"),
+  "anonuevo-verdad": require("../data/retos/anonuevo-verdad.json"),
+  "anonuevo-reto": require("../data/retos/anonuevo-reto.json"),
 
   "yn-clasico": require("../data/yo-nunca/clasico.json"),
   "yn-picante": require("../data/yo-nunca/picante.json"),
   "yn-parejas": require("../data/yo-nunca/parejas.json"),
+  "yn-navidad": require("../data/yo-nunca/navidad.json"),
+  "yn-anonuevo": require("../data/yo-nunca/anonuevo.json"),
 
   "qmp-clasico": require("../data/quien/clasico.json"),
   "qmp-picante": require("../data/quien/picante.json"),
@@ -88,5 +96,12 @@ export function drawCard(mode: GameMode, level: string, type: CardType): Card {
   usados[key] = [...vistos];
   saveUsedCards();
 
-  return { type, text, drinks: 1 + Math.floor(Math.random() * 3) };
+  const family = SEASONAL_IDS.has(level);
+  return {
+    type,
+    text,
+    drinks: 1 + Math.floor(Math.random() * 3),
+    family,
+    watermark: family ? (level === "navidad" ? "nav" : "anonuevo") : undefined,
+  };
 }

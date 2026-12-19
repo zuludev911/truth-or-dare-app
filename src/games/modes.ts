@@ -1,6 +1,7 @@
 import type { AccentColor } from "../theme";
 import type { IllustrationName } from "../ui/Illustration";
 import { IOS_EDITION, isAvailable } from "./edition";
+import { isInSeason } from "./season";
 
 /** vor = Verdad o Reto, yn = Yo nunca, qmp = ¿Quién es más probable que…? */
 export type GameMode = "vor" | "yn" | "qmp";
@@ -13,6 +14,10 @@ export interface Card {
   text: string;
   /** Tragos de castigo (1 a 3). En iOS no se muestran. */
   drinks: number;
+  /** Carta de un mazo familiar (Navidad, Año Nuevo): castigo en vez de tragos, también en Android. */
+  family?: boolean;
+  /** Ilustración de fondo en vez de la del tipo de carta (la de la categoría de temporada). */
+  watermark?: IllustrationName;
 }
 
 export interface Level {
@@ -59,6 +64,9 @@ const ALL_MODES: Record<GameMode, ModeConfig> = {
     turnLabel: "Le toca leer a",
     backHint: "Toca para sacar una carta",
     levels: [
+      // De temporada (ver games/season).
+      { id: "navidad", name: "Navidad", description: "Para la familia en diciembre", illustration: "nav" },
+      { id: "anonuevo", name: "Año Nuevo", description: "Para despedir el año", illustration: "anonuevo" },
       { id: "clasico", name: "Clásico", description: "Para romper el hielo", illustration: "clasico" },
       {
         id: "picante",
@@ -92,13 +100,25 @@ const ALL_MODES: Record<GameMode, ModeConfig> = {
   },
 };
 
-/** Filtra los niveles que no van en iOS (ver games/edition). */
+/** Filtra los niveles que no van en iOS (ver games/edition) y los de temporada fuera de temporada. */
 export const MODES = Object.fromEntries(
   Object.entries(ALL_MODES).map(([mode, config]) => [
     mode,
-    { ...config, levels: config.levels.filter((level) => isAvailable(level.id)) },
+    { ...config, levels: config.levels.filter((level) => isAvailable(level.id) && isInSeason(level.id)) },
   ])
 ) as Record<GameMode, ModeConfig>;
+
+/** Pie de las cartas sin alcohol: el de iOS y el de los mazos familiares en Android. */
+const NO_DRINKS_FOOTER: Record<CardType, string> = {
+  verdad: "Si no respondes, cumple un castigo",
+  reto: "Si no lo haces, cumple un castigo",
+  yn: "Quien lo haya hecho, baja un dedo",
+  qmp: "El más señalado cumple un castigo",
+};
+
+/** Texto del pie de una carta. */
+export const cardFooter = (card: Card) =>
+  card.family ? NO_DRINKS_FOOTER[card.type] : CARD_STYLES[card.type].footer;
 
 /** Cómo se ve cada tipo de carta. */
 export const CARD_STYLES: Record<
