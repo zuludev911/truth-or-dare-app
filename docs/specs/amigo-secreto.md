@@ -123,7 +123,7 @@ Es el uso más común del amigo secreto en grupos de amigos y familias que viven
 1. En el cierre del sorteo, la app ofrece "Enviar a cada uno por WhatsApp".
 2. La app sube un documento por persona a `slots/{id}` con `giver`, `receiver`, `amount`, `date`, `place`, `opened: false` y `expireAt` (30 días). El id (20 caracteres) lo genera Firestore en el servidor.
 3. Se comparte un enlace por persona: `https://verdad-o-reto.zuve.digital/s/#<id>`.
-4. La página `site/s/index.html` lee el documento, pide un toque para verlo, lo marca `opened: true` y guarda el resultado en el navegador para poder volver a verlo.
+4. La página `site/s/index.html` (repo `verdad-o-reto-web`) lee el documento, pide un toque para verlo, lo marca `opened: true` y guarda el resultado en el navegador para poder volver a verlo.
 5. Si el enlace ya estaba abierto (y no está en el navegador), la página dice "Este enlace ya se abrió".
 6. Después de enviar, la app descarta las asignaciones de la pantalla y solo guarda los ids para consultar quién ya abrió.
 

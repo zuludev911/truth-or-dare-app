@@ -29,7 +29,7 @@ const ALL_CATEGORIES: CategoryConfig[] = [
 /** En iOS no van Extremo ni Chicas (ver games/edition); las de temporada, solo en temporada. */
 export const CATEGORIES = ALL_CATEGORIES.filter((c) => isAvailable(c.id) && isInSeason(c.id));
 
-// Página de descarga (site/ en GitHub Pages, con dominio propio): quien recibe una
+// Página de descarga (repo verdad-o-reto-web, GitHub Pages con dominio propio): quien recibe una
 // carta o un recordatorio llega a su tienda, sea Android o iPhone.
 export const STORE_URL = "https://verdad-o-reto.zuve.digital/";
 
